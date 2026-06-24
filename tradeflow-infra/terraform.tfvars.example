@@ -1,0 +1,24 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# NEVER commit terraform.tfvars to source control.
+
+aws_region   = "us-east-1"
+project_name = "tradeflow"
+environment  = "staging"
+
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b"]
+
+# RDS
+db_instance_class = "db.t3.micro"
+db_name           = "tradeflow"
+db_username       = "tradeflow_admin"
+db_password       = "CHANGE_ME_strong_password_123!"
+
+# ECS
+container_image = "YOUR_ECR_URI/tradeflow-api:latest"
+container_port  = 3000
+task_cpu        = 512
+task_memory     = 1024
+desired_count   = 1
+
+health_check_path = "/health"
