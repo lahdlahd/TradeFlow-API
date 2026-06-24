@@ -1,0 +1,60 @@
+// prisma/schema.prisma
+// Add these models to your existing schema if they don't already exist.
+// The seed script expects: User, Pool, Swap
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  walletAddress String   @unique
+  username      String?
+  email         String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  swaps Swap[]
+}
+
+model Pool {
+  id           String   @id @default(uuid())
+  name         String   @unique   // e.g. "XLM/USDC"
+  tokenA       String
+  tokenB       String
+  liquidityUsd Float    @default(0)
+  basePrice    Float    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  swaps Swap[]
+}
+
+model Swap {
+  id             String   @id @default(uuid())
+  poolId         String
+  userId         String
+  tokenIn        String
+  tokenOut       String
+  amountIn       Float
+  amountOut      Float
+  fee            Float
+  priceImpact    Float
+  executionPrice Float
+  status         String   @default("COMPLETED") // COMPLETED | FAILED | PENDING
+  txHash         String?  @unique
+  createdAt      DateTime @default(now())
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([poolId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+}
